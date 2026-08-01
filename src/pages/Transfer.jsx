@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Navbar from "../components/Navbar";
+import Layout from "../components/Layout";
 import API from "../api/axios";
 
 export default function Transfer() {
@@ -19,17 +19,30 @@ export default function Transfer() {
   }, []);
 
   const fetchProducts = async () => {
-    const res = await API.get("/products");
-    setProducts(res.data);
+    try {
+      const res = await API.get("/products");
+      setProducts(res.data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const fetchStores = async () => {
-    const res = await API.get("/stores");
-    setStores(res.data);
+    try {
+      const res = await API.get("/stores");
+      setStores(res.data);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const handleTransfer = async (e) => {
     e.preventDefault();
+
+    if (formData.sourceStoreId === formData.destinationStoreId) {
+      alert("Source and Destination store cannot be the same.");
+      return;
+    }
 
     try {
       await API.post("/stocks/transfer", {
@@ -51,94 +64,110 @@ export default function Transfer() {
   };
 
   return (
-    <>
-      <Navbar />
+    <Layout>
+      <div className="max-w-2xl space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 m-0">Stock Transfer</h1>
+          <p className="text-slate-500 text-sm m-0">Transfer inventory items between different store locations.</p>
+        </div>
 
-      <div style={{ padding: "20px" }}>
-        <h2>Transfer Stock</h2>
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+          <form onSubmit={handleTransfer} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Select Product</label>
+              <select
+                value={formData.productId}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    productId: e.target.value,
+                  })
+                }
+                className="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500"
+                required
+              >
+                <option value="">Select Product</option>
+                {products.map((product) => (
+                  <option key={product._id} value={product._id}>
+                    {product.name} ({product.sku})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        <form onSubmit={handleTransfer}>
-          <select
-            value={formData.productId}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                productId: e.target.value,
-              })
-            }
-          >
-            <option value="">Select Product</option>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Source Store</label>
+                <select
+                  value={formData.sourceStoreId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      sourceStoreId: e.target.value,
+                    })
+                  }
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500"
+                  required
+                >
+                  <option value="">Source Store</option>
+                  {stores.map((store) => (
+                    <option key={store._id} value={store._id}>
+                      {store.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {products.map((product) => (
-              <option key={product._id} value={product._id}>
-                {product.name}
-              </option>
-            ))}
-          </select>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Destination Store</label>
+                <select
+                  value={formData.destinationStoreId}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      destinationStoreId: e.target.value,
+                    })
+                  }
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500"
+                  required
+                >
+                  <option value="">Destination Store</option>
+                  {stores.map((store) => (
+                    <option key={store._id} value={store._id}>
+                      {store.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-          <br />
-          <br />
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Transfer Quantity</label>
+              <input
+                type="number"
+                placeholder="Quantity to transfer"
+                value={formData.quantity}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    quantity: e.target.value,
+                  })
+                }
+                className="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500"
+                min="1"
+                required
+              />
+            </div>
 
-          <select
-            value={formData.sourceStoreId}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                sourceStoreId: e.target.value,
-              })
-            }
-          >
-            <option value="">Source Store</option>
-
-            {stores.map((store) => (
-              <option key={store._id} value={store._id}>
-                {store.name}
-              </option>
-            ))}
-          </select>
-
-          <br />
-          <br />
-
-          <select
-            value={formData.destinationStoreId}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                destinationStoreId: e.target.value,
-              })
-            }
-          >
-            <option value="">Destination Store</option>
-
-            {stores.map((store) => (
-              <option key={store._id} value={store._id}>
-                {store.name}
-              </option>
-            ))}
-          </select>
-
-          <br />
-          <br />
-
-          <input
-            type="number"
-            placeholder="Quantity"
-            value={formData.quantity}
-            onChange={(e) =>
-              setFormData({
-                ...formData,
-                quantity: e.target.value,
-              })
-            }
-          />
-
-          <br />
-          <br />
-
-          <button type="submit">Transfer Stock</button>
-        </form>
+            <button
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm py-2.5 px-4 rounded-lg shadow-sm border-0 cursor-pointer transition-colors"
+            >
+              Execute Stock Transfer
+            </button>
+          </form>
+        </div>
       </div>
-    </>
+    </Layout>
   );
 }
