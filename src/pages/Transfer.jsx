@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import API from "../api/axios";
+import toast from "react-hot-toast";
 
 export default function Transfer() {
   const [products, setProducts] = useState([]);
@@ -40,7 +41,7 @@ export default function Transfer() {
     e.preventDefault();
 
     if (formData.sourceStoreId === formData.destinationStoreId) {
-      alert("Source and Destination store cannot be the same.");
+      toast.error("Source and Destination store cannot be the same.");
       return;
     }
 
@@ -50,7 +51,7 @@ export default function Transfer() {
         quantity: Number(formData.quantity),
       });
 
-      alert("Stock transferred successfully");
+      toast.success("Stock transferred successfully!");
 
       setFormData({
         productId: "",
@@ -59,7 +60,7 @@ export default function Transfer() {
         quantity: "",
       });
     } catch (err) {
-      alert(err.response?.data?.message || "Transfer Failed");
+      toast.error(err.response?.data?.message || "Transfer Failed");
     }
   };
 

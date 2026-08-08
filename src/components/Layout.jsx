@@ -25,7 +25,7 @@ export default function Layout({ children, brandTitle, brandSubtitle, onNewTrans
         <header className="h-16 bg-white border-b border-slate-200/80 px-6 md:px-8 flex items-center justify-between shrink-0 shadow-xs">
           <div className="flex items-center gap-3">
             <h2 className="text-lg font-bold text-slate-800 m-0">
-              Admin Portal
+              Welcome {user.name} {" "} {user.role} Portal
             </h2>
           </div>
 

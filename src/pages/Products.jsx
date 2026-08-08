@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import API from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 export default function Products() {
   const { user } = useContext(AuthContext);
@@ -21,6 +22,7 @@ export default function Products() {
       setProducts(res.data);
     } catch (err) {
       console.error(err);
+      toast.error("Failed to load products");
     }
   };
 
@@ -35,11 +37,11 @@ export default function Products() {
     e.preventDefault();
     try {
       await API.post("/products", formData);
-      alert("Product Created");
+      toast.success("Product created successfully!");
       setFormData({ name: "", sku: "" });
       fetchProducts();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create product");
+      toast.error(err.response?.data?.message || "Failed to create product");
     }
   };
 

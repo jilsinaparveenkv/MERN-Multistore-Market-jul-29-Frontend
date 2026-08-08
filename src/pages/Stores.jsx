@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import API from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 export default function Stores() {
   const { user } = useContext(AuthContext);
@@ -21,6 +22,7 @@ export default function Stores() {
       setStores(res.data);
     } catch (err) {
       console.error(err);
+      toast.error("Failed to load stores");
     }
   };
 
@@ -28,10 +30,11 @@ export default function Stores() {
     e.preventDefault();
     try {
       await API.post("/stores", formData);
+      toast.success("Store created successfully!");
       setFormData({ name: "", location: "" });
       fetchStores();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create store");
+      toast.error(err.response?.data?.message || "Failed to create store");
     }
   };
 

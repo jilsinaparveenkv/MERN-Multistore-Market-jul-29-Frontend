@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import API from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 export default function Stocks() {
   const { user } = useContext(AuthContext);
@@ -65,10 +66,11 @@ export default function Stocks() {
         ...stockForm,
         quantity: Number(stockForm.quantity),
       });
-      alert("Stock Created");
+      toast.success("Stock created successfully!");
+      setStockForm({ productId: "", storeId: "", quantity: "" });
       fetchStocks();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to create stock");
+      toast.error(err.response?.data?.message || "Failed to create stock");
     }
   };
 
@@ -79,10 +81,11 @@ export default function Stocks() {
         ...adjustForm,
         quantity: Number(adjustForm.quantity),
       });
-      alert("Stock Updated");
+      toast.success("Stock adjusted successfully!");
+      setAdjustForm({ productId: "", storeId: "", quantity: "" });
       fetchStocks();
     } catch (err) {
-      alert(err.response?.data?.message || "Failed to adjust stock");
+      toast.error(err.response?.data?.message || "Failed to adjust stock");
     }
   };
 

@@ -1,4 +1,5 @@
 import { createContext, useState } from "react";
+import toast from "react-hot-toast";
 
 export const AuthContext = createContext();
 
@@ -14,6 +15,7 @@ export default function AuthProvider({ children }) {
   const logout = () => {
     localStorage.clear();
     setUser(null);
+    toast.success("Logged out successfully");
   };
 
   return (
